@@ -1,35 +1,122 @@
 type: collection.insomnia.rest/5.0
 schema_version: "5.1"
-name: Parade hotel
+name: Parade Unified APIs
 meta:
-  id: wrk_8102e2d8e37c4d21b70996bef74cb6d9
-  created: 1774619753215
-  modified: 1774940566079
-  description: ""
+  id: wrk_7f1e9e94dd5248478cc22f0a8cf65f31
+  created: 1774943000000
+  modified: 1774943000000
+  description: Unified collection for Local Middleware, ResDiary, Zen Global, Brevo, and Xero.
 collection:
-  - name: ResDiary API - Minimal Flow
+  - name: Local Middleware
     meta:
-      id: fld_68a0cf2570b441c88718c6fc6ad9015d
-      created: 1774619753240
-      modified: 1774619753240
-      sortKey: -1774619751863
-      description: Variables intentionally limited to base URL and API credentials.
-        Run Authenticate first to set RESDIARY_JWT_TOKEN in your active
-        environment.
+      id: fld_90f07e5f25e24816af90c3649f4fa6d7
+      created: 1774943000001
+      modified: 1774943000001
+      sortKey: -1774943001000
+      description: Local endpoints exposed by parade-middleware.
     children:
-      - url: "{{RESDIARY_BASE_URL}}/api/Jwt/v2/Authenticate"
-        name: 1) Authenticate (JWT v2)
+      - url: "{{ LOCAL_BASE_URL }}/health"
+        name: Health Check
         meta:
-          id: req_a09d4ffd763345ff9f1432953bd4422e
-          created: 1774619753242
-          modified: 1774623054655
+          id: req_11d26d611b864d1f96f6f4ce8877aadb
+          created: 1774943000010
+          modified: 1774943000010
           isPrivate: false
-          description: ""
-          sortKey: -1774619751862
+          description: GET service health.
+          sortKey: -1774943001000
+        method: GET
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ LOCAL_BASE_URL }}/webhooks/zen"
+        name: Webhook - Zen (Local)
+        meta:
+          id: req_0d7e9ecf678f43b4be8f37b22df5ef6f
+          created: 1774943000020
+          modified: 1774943000020
+          isPrivate: false
+          description: Simulate Zen webhook payload against local middleware.
+          sortKey: -1774943000990
         method: POST
         body:
           mimeType: application/json
-          text: '{"Username":"{{RESDIARY_API_USERNAME}}","Password":"{{RESDIARY_API_PASSWORD}}"}'
+          text: '{"key":"{{ ZEN_WEBHOOK_SHARED_KEY }}","function":"loyalty","data":{"AMC_POSPortal":{"CardData":{"Customer":"C12345","First":"John","Last":"Doe","Email":"john.doe@example.com","Mobile":"0400000000","emailOpt":true,"smsOpt":false}}}}'
+        headers:
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: basic
+          disabled: false
+          username: "{{ WEBHOOK_BASIC_AUTH_USERNAME }}"
+          password: "{{ WEBHOOK_BASIC_AUTH_PASSWORD }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ LOCAL_BASE_URL }}/webhooks/resdiary"
+        name: Webhook - ResDiary (Local)
+        meta:
+          id: req_0e258f2f7d244e698f4d1c4f0dc9436d
+          created: 1774943000030
+          modified: 1774943000030
+          isPrivate: false
+          description: Simulate ResDiary webhook against local middleware.
+          sortKey: -1774943000980
+        method: POST
+        body:
+          mimeType: application/json
+          text: '{"reference":"BKG-001","bookingReference":"BKG-001","booking":{"reference":"BKG-001","firstName":"John","lastName":"Doe","email":"john.doe@example.com"}}'
+        headers:
+          - name: Content-Type
+            value: application/json
+          - name: "{{ RESDIARY_SIGNATURE_HEADER }}"
+            value: "{{ RESDIARY_SIGNATURE_VALUE }}"
+        authentication:
+          type: basic
+          disabled: false
+          username: "{{ WEBHOOK_BASIC_AUTH_USERNAME }}"
+          password: "{{ WEBHOOK_BASIC_AUTH_PASSWORD }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: ResDiary
+    meta:
+      id: fld_ec38d8f2a7cd4e2482a2bd0f63cfa9bb
+      created: 1774943000100
+      modified: 1774943000100
+      sortKey: -1774943000900
+      description: ResDiary API calls used by middleware and testing.
+    children:
+      - url: "{{ RESDIARY_BASE_URL }}/api/Jwt/v2/Authenticate"
+        name: Authenticate (JWT v2)
+        meta:
+          id: req_5ca006f4f30b470c88966811e8d6eb36
+          created: 1774943000110
+          modified: 1774943000110
+          isPrivate: false
+          description: Fetch JWT for subsequent ResDiary requests.
+          sortKey: -1774943000900
+        method: POST
+        body:
+          mimeType: application/json
+          text: '{"Username":"{{ RESDIARY_API_USERNAME }}","Password":"{{ RESDIARY_API_PASSWORD }}"}'
         headers:
           - name: Content-Type
             value: application/json
@@ -41,15 +128,16 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{RESDIARY_BASE_URL}}/api/ConsumerApi/v1/Restaurants"
-        name: 2) Get Restaurants (Find Microsite)
+
+      - url: "{{ RESDIARY_BASE_URL }}/api/ConsumerApi/v1/Restaurants"
+        name: Get Restaurants
         meta:
-          id: req_83fdb82c2ab644cd9a82f1f877f33c96
-          created: 1774619753247
-          modified: 1774845035224
+          id: req_2ddd3916faad41f6b589f859ff31a89d
+          created: 1774943000120
+          modified: 1774943000120
           isPrivate: false
-          description: ""
-          sortKey: -1774619751861
+          description: Validate API access and list available restaurants.
+          sortKey: -1774943000890
         method: GET
         headers:
           - name: Content-Type
@@ -57,7 +145,7 @@ collection:
         authentication:
           type: bearer
           disabled: false
-          token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6InBhcmFkZS5ob3RlbCt3ZWJob29rc0BwYXJhZGVob3RlbC5jb20uYXUiLCJuYmYiOjE3NzQ4NDUwMDksImV4cCI6MTc3NDkzMTQwOSwiaWF0IjoxNzc0ODQ1MDA5LCJpc3MiOiJTZWxmIiwiYXVkIjoiaHR0cHM6Ly9hcGkucmVzZGlhcnkuY29tIn0.w3LXxf-3nEYgF7iB0seUoHTqlUah2LNOAGbAqQtbFNs
+          token: "{{ RESDIARY_JWT_TOKEN }}"
           prefix: ""
         settings:
           renderRequestBody: true
@@ -67,59 +155,22 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{RESDIARY_BASE_URL}}/api/ConsumerApi/v1/Restaurant/CHANGE_MICROSITE/Avai\
-          labilityForDateRangeV2"
-        name: 4) Get Availability for Date Range V2
+
+      - url: "{{ RESDIARY_BASE_URL }}/api/ConsumerApi/v1/Restaurant/{{ RESDIARY_MICROSITE_ID }}/Setup/{{ RESDIARY_VISIT_DATE }}/ONLINE"
+        name: Get Setup
         meta:
-          id: req_e9cf42abbf134a0ebc8626a67dfd13ac
-          created: 1774619753248
-          modified: 1774619753248
+          id: req_9f90f8cf6cf34c1ca7825f78262fd598
+          created: 1774943000130
+          modified: 1774943000130
           isPrivate: false
-          description: ""
-          sortKey: -1774619751859
-        method: POST
-        body:
-          mimeType: application/json
-          text: '{"PartySize":2,"DateFrom":"2026-03-28T00:00:00","DateTo":"2026-03-28T23:59:59"}'
-        headers:
-          - name: Authorization
-            value: Bearer {{RESDIARY_JWT_TOKEN}}
-          - name: Content-Type
-            value: application/json
-        authentication:
-          type: bearer
-          disabled: false
-          token: "{{RESDIARY_JWT_TOKEN}}"
-          prefix: ""
-        settings:
-          renderRequestBody: true
-          encodeUrl: true
-          followRedirects: global
-          cookies:
-            send: true
-            store: true
-          rebuildPath: true
-      - url: "{{_['RESDIARY_BASE_URL']}}/api/ConsumerApi/v1/Restaurant/CHANGE_MICROSITE\
-          /Setup/2026-03-27/ONLINE"
-        name: 3) Get Setup
-        meta:
-          id: req_e9d7ba0c6c7b48e9afeaaff1a30bcb86
-          created: 1774619753248
-          modified: 1774620576014
-          isPrivate: false
-          description: ""
-          sortKey: -1774619751860
+          description: Setup lookup by microsite/date/channel.
+          sortKey: -1774943000880
         method: GET
         headers:
           - name: Authorization
-            value: Bearer {{RESDIARY_JWT_TOKEN}}
+            value: "Bearer {{ RESDIARY_JWT_TOKEN }}"
           - name: Content-Type
             value: application/json
-        authentication:
-          type: bearer
-          disabled: false
-          token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6InBhcmFkZS5ob3RlbCt3ZWJob29rc0BwYXJhZGVob3RlbC5jb20uYXUiLCJuYmYiOjE3NzQ2MDY3NDMsImV4cCI6MTc3NDY5MzE0MywiaWF0IjoxNzc0NjA2NzQzLCJpc3MiOiJTZWxmIiwiYXVkIjoiaHR0cHM6Ly9hcGkucmVzZGlhcnkuY29tIn0.rM8Hx-yiOVbnJEZ0g6lC6RSJ3b93redS4bcxL6uKzJI
-          prefix: ""
         settings:
           renderRequestBody: true
           encodeUrl: true
@@ -128,30 +179,113 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{RESDIARY_BASE_URL}}/api/ConsumerApi/v1/Restaurant/CHANGE_MICROSITE/Book\
-          ingWithStripeToken"
-        name: 6) Create Booking With Stripe Token
+
+  - name: Zen Global
+    meta:
+      id: fld_4ef374ff6fc44b92adcd64ff5e4b4b3c
+      created: 1774943000200
+      modified: 1774943000200
+      sortKey: -1774943000800
+      description: Placeholder endpoints for Zen Global API + webhook payload templates.
+    children:
+      - url: "{{ ZEN_GLOBAL_BASE_URL }}/{{ ZEN_HEALTH_PATH }}"
+        name: API Health/Status (Template)
         meta:
-          id: req_c339199c61914ad89e06e7df0f01d99f
-          created: 1774619753249
-          modified: 1774619753249
+          id: req_2d8d04f7f82b4f4e88a52f92fd2bc1d3
+          created: 1774943000210
+          modified: 1774943000210
           isPrivate: false
-          description: ""
-          sortKey: -1774619751857
+          description: Update path according to Zen docs for your account.
+          sortKey: -1774943000800
+        method: GET
+        headers:
+          - name: Accept
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ ZEN_GLOBAL_BASE_URL }}/{{ ZEN_CUSTOMER_PATH }}"
+        name: Customer Lookup (Template)
+        meta:
+          id: req_3435cc4308ec492093576f2088f0b746
+          created: 1774943000220
+          modified: 1774943000220
+          isPrivate: false
+          description: Template request. Replace with exact endpoint from Zen API spec.
+          sortKey: -1774943000790
+        method: GET
+        headers:
+          - name: Accept
+            value: application/json
+          - name: Authorization
+            value: "Bearer {{ ZEN_GLOBAL_ACCESS_TOKEN }}"
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+  - name: Brevo
+    meta:
+      id: fld_0f0662f667304794a97836dae8f64d4f
+      created: 1774943000300
+      modified: 1774943000300
+      sortKey: -1774943000700
+      description: Brevo contacts operations used by middleware.
+    children:
+      - url: "{{ BREVO_BASE_URL }}/contacts/{{ BREVO_CONTACT_EMAIL_ENCODED }}"
+        name: Get Contact by Email
+        meta:
+          id: req_69a05de3a5924e429bf30852a884eea8
+          created: 1774943000310
+          modified: 1774943000310
+          isPrivate: false
+          description: GET contact by email (URL encoded).
+          sortKey: -1774943000700
+        method: GET
+        headers:
+          - name: api-key
+            value: "{{ BREVO_API_KEY }}"
+          - name: Accept
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
+      - url: "{{ BREVO_BASE_URL }}/contacts"
+        name: Upsert Contact
+        meta:
+          id: req_ebc588ce572344d3a6d90ccf2484d637
+          created: 1774943000320
+          modified: 1774943000320
+          isPrivate: false
+          description: Upsert contact with updateEnabled true.
+          sortKey: -1774943000690
         method: POST
         body:
           mimeType: application/json
-          text: '{"DateTime":"2026-03-28T19:00:00","PartySize":2,"FirstName":"Test","Surname":"User","Email":"test@example.com","MobileTelephone":"0400000000"}'
+          text: '{"email":"{{ BREVO_CONTACT_EMAIL }}","updateEnabled":true,"attributes":{"FIRSTNAME":"John","LASTNAME":"Doe"}}'
         headers:
-          - name: Authorization
-            value: Bearer {{RESDIARY_JWT_TOKEN}}
+          - name: api-key
+            value: "{{ BREVO_API_KEY }}"
           - name: Content-Type
             value: application/json
-        authentication:
-          type: bearer
-          disabled: false
-          token: "{{RESDIARY_JWT_TOKEN}}"
-          prefix: ""
+          - name: Accept
+            value: application/json
         settings:
           renderRequestBody: true
           encodeUrl: true
@@ -160,30 +294,32 @@ collection:
             send: true
             store: true
           rebuildPath: true
-      - url: "{{RESDIARY_BASE_URL}}/api/ConsumerApi/v1/Restaurant/CHANGE_MICROSITE/Avai\
-          labilitySearch"
-        name: 5) Availability Search
+
+  - name: Xero
+    meta:
+      id: fld_6bd74f2f3b46461a995ced2de899cff8
+      created: 1774943000400
+      modified: 1774943000400
+      sortKey: -1774943000600
+      description: Xero API request templates.
+    children:
+      - url: "{{ XERO_BASE_URL }}/Contacts"
+        name: List Contacts
         meta:
-          id: req_dc77b1a2462f431184f7ff2e16996758
-          created: 1774619753249
-          modified: 1774619753249
+          id: req_f8dca7ddcff946f881ca0879c6049083
+          created: 1774943000410
+          modified: 1774943000410
           isPrivate: false
-          description: ""
-          sortKey: -1774619751858
-        method: POST
-        body:
-          mimeType: application/json
-          text: '{"VisitDate":"2026-03-28","VisitTime":"19:00","Covers":2}'
+          description: Requires valid tenant ID and OAuth2 access token.
+          sortKey: -1774943000600
+        method: GET
         headers:
           - name: Authorization
-            value: Bearer {{RESDIARY_JWT_TOKEN}}
-          - name: Content-Type
+            value: "Bearer {{ XERO_ACCESS_TOKEN }}"
+          - name: xero-tenant-id
+            value: "{{ XERO_TENANT_ID }}"
+          - name: Accept
             value: application/json
-        authentication:
-          type: bearer
-          disabled: false
-          token: "{{RESDIARY_JWT_TOKEN}}"
-          prefix: ""
         settings:
           renderRequestBody: true
           encodeUrl: true
@@ -192,21 +328,72 @@ collection:
             send: true
             store: true
           rebuildPath: true
+
+      - url: "{{ XERO_BASE_URL }}/Invoices"
+        name: List Invoices
+        meta:
+          id: req_2ddf042ceea641d4a41900f1f66a5237
+          created: 1774943000420
+          modified: 1774943000420
+          isPrivate: false
+          description: Invoice listing template.
+          sortKey: -1774943000590
+        method: GET
+        headers:
+          - name: Authorization
+            value: "Bearer {{ XERO_ACCESS_TOKEN }}"
+          - name: xero-tenant-id
+            value: "{{ XERO_TENANT_ID }}"
+          - name: Accept
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+
 cookieJar:
   name: Default Jar
   meta:
     id: jar_0037789d66820e67fa92e8034a369f62b97f2ff2
-    created: 1774619753251
-    modified: 1774619753251
+    created: 1774943000500
+    modified: 1774943000500
+
 environments:
   name: Variables
   meta:
-    id: env_6e83206b253342d69d79d984c488cd32
-    created: 1774619753249
-    modified: 1774619835073
+    id: env_7c6b49f626ec4811867aa9205c4f297f
+    created: 1774943000600
+    modified: 1774943000600
     isPrivate: false
   data:
+    LOCAL_BASE_URL: http://localhost:3000
+    WEBHOOK_BASIC_AUTH_USERNAME: ""
+    WEBHOOK_BASIC_AUTH_PASSWORD: ""
+
     RESDIARY_BASE_URL: https://api.resdiary.com
-    RESDIARY_API_USERNAME: parade.hotel+webhooks@paradehotel.com.au
-    RESDIARY_API_PASSWORD: pN2+HGw0R}#&9Pj?+rH4vVCz@++I[C
-    RESDIARY_JWT_TOKEN: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6InBhcmFkZS5ob3RlbCt3ZWJob29rc0BwYXJhZGVob3RlbC5jb20uYXUiLCJuYmYiOjE3NzQ2MDY3NDMsImV4cCI6MTc3NDY5MzE0MywiaWF0IjoxNzc0NjA2NzQzLCJpc3MiOiJTZWxmIiwiYXVkIjoiaHR0cHM6Ly9hcGkucmVzZGlhcnkuY29tIn0.rM8Hx-yiOVbnJEZ0g6lC6RSJ3b93redS4bcxL6uKzJI
+    RESDIARY_API_USERNAME: ""
+    RESDIARY_API_PASSWORD: ""
+    RESDIARY_JWT_TOKEN: ""
+    RESDIARY_MICROSITE_ID: CHANGE_MICROSITE
+    RESDIARY_VISIT_DATE: "2026-03-31"
+    RESDIARY_SIGNATURE_HEADER: x-resdiary-signature
+    RESDIARY_SIGNATURE_VALUE: ""
+
+    ZEN_GLOBAL_BASE_URL: https://api.zenglobal.example
+    ZEN_GLOBAL_ACCESS_TOKEN: ""
+    ZEN_HEALTH_PATH: health
+    ZEN_CUSTOMER_PATH: api/customer/12345
+    ZEN_WEBHOOK_SHARED_KEY: ""
+
+    BREVO_BASE_URL: https://api.brevo.com/v3
+    BREVO_API_KEY: ""
+    BREVO_CONTACT_EMAIL: john.doe@example.com
+    BREVO_CONTACT_EMAIL_ENCODED: john.doe%40example.com
+
+    XERO_BASE_URL: https://api.xero.com/api.xro/2.0
+    XERO_ACCESS_TOKEN: ""
+    XERO_TENANT_ID: ""
