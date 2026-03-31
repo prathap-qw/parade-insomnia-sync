@@ -1,0 +1,212 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Parade hotel
+meta:
+  id: wrk_8102e2d8e37c4d21b70996bef74cb6d9
+  created: 1774619753215
+  modified: 1774940566079
+  description: ""
+collection:
+  - name: ResDiary API - Minimal Flow
+    meta:
+      id: fld_68a0cf2570b441c88718c6fc6ad9015d
+      created: 1774619753240
+      modified: 1774619753240
+      sortKey: -1774619751863
+      description: Variables intentionally limited to base URL and API credentials.
+        Run Authenticate first to set RESDIARY_JWT_TOKEN in your active
+        environment.
+    children:
+      - url: "{{RESDIARY_BASE_URL}}/api/Jwt/v2/Authenticate"
+        name: 1) Authenticate (JWT v2)
+        meta:
+          id: req_a09d4ffd763345ff9f1432953bd4422e
+          created: 1774619753242
+          modified: 1774623054655
+          isPrivate: false
+          description: ""
+          sortKey: -1774619751862
+        method: POST
+        body:
+          mimeType: application/json
+          text: '{"Username":"{{RESDIARY_API_USERNAME}}","Password":"{{RESDIARY_API_PASSWORD}}"}'
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{RESDIARY_BASE_URL}}/api/ConsumerApi/v1/Restaurants"
+        name: 2) Get Restaurants (Find Microsite)
+        meta:
+          id: req_83fdb82c2ab644cd9a82f1f877f33c96
+          created: 1774619753247
+          modified: 1774845035224
+          isPrivate: false
+          description: ""
+          sortKey: -1774619751861
+        method: GET
+        headers:
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6InBhcmFkZS5ob3RlbCt3ZWJob29rc0BwYXJhZGVob3RlbC5jb20uYXUiLCJuYmYiOjE3NzQ4NDUwMDksImV4cCI6MTc3NDkzMTQwOSwiaWF0IjoxNzc0ODQ1MDA5LCJpc3MiOiJTZWxmIiwiYXVkIjoiaHR0cHM6Ly9hcGkucmVzZGlhcnkuY29tIn0.w3LXxf-3nEYgF7iB0seUoHTqlUah2LNOAGbAqQtbFNs
+          prefix: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{RESDIARY_BASE_URL}}/api/ConsumerApi/v1/Restaurant/CHANGE_MICROSITE/Avai\
+          labilityForDateRangeV2"
+        name: 4) Get Availability for Date Range V2
+        meta:
+          id: req_e9cf42abbf134a0ebc8626a67dfd13ac
+          created: 1774619753248
+          modified: 1774619753248
+          isPrivate: false
+          description: ""
+          sortKey: -1774619751859
+        method: POST
+        body:
+          mimeType: application/json
+          text: '{"PartySize":2,"DateFrom":"2026-03-28T00:00:00","DateTo":"2026-03-28T23:59:59"}'
+        headers:
+          - name: Authorization
+            value: Bearer {{RESDIARY_JWT_TOKEN}}
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{RESDIARY_JWT_TOKEN}}"
+          prefix: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{_['RESDIARY_BASE_URL']}}/api/ConsumerApi/v1/Restaurant/CHANGE_MICROSITE\
+          /Setup/2026-03-27/ONLINE"
+        name: 3) Get Setup
+        meta:
+          id: req_e9d7ba0c6c7b48e9afeaaff1a30bcb86
+          created: 1774619753248
+          modified: 1774620576014
+          isPrivate: false
+          description: ""
+          sortKey: -1774619751860
+        method: GET
+        headers:
+          - name: Authorization
+            value: Bearer {{RESDIARY_JWT_TOKEN}}
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6InBhcmFkZS5ob3RlbCt3ZWJob29rc0BwYXJhZGVob3RlbC5jb20uYXUiLCJuYmYiOjE3NzQ2MDY3NDMsImV4cCI6MTc3NDY5MzE0MywiaWF0IjoxNzc0NjA2NzQzLCJpc3MiOiJTZWxmIiwiYXVkIjoiaHR0cHM6Ly9hcGkucmVzZGlhcnkuY29tIn0.rM8Hx-yiOVbnJEZ0g6lC6RSJ3b93redS4bcxL6uKzJI
+          prefix: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{RESDIARY_BASE_URL}}/api/ConsumerApi/v1/Restaurant/CHANGE_MICROSITE/Book\
+          ingWithStripeToken"
+        name: 6) Create Booking With Stripe Token
+        meta:
+          id: req_c339199c61914ad89e06e7df0f01d99f
+          created: 1774619753249
+          modified: 1774619753249
+          isPrivate: false
+          description: ""
+          sortKey: -1774619751857
+        method: POST
+        body:
+          mimeType: application/json
+          text: '{"DateTime":"2026-03-28T19:00:00","PartySize":2,"FirstName":"Test","Surname":"User","Email":"test@example.com","MobileTelephone":"0400000000"}'
+        headers:
+          - name: Authorization
+            value: Bearer {{RESDIARY_JWT_TOKEN}}
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{RESDIARY_JWT_TOKEN}}"
+          prefix: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{RESDIARY_BASE_URL}}/api/ConsumerApi/v1/Restaurant/CHANGE_MICROSITE/Avai\
+          labilitySearch"
+        name: 5) Availability Search
+        meta:
+          id: req_dc77b1a2462f431184f7ff2e16996758
+          created: 1774619753249
+          modified: 1774619753249
+          isPrivate: false
+          description: ""
+          sortKey: -1774619751858
+        method: POST
+        body:
+          mimeType: application/json
+          text: '{"VisitDate":"2026-03-28","VisitTime":"19:00","Covers":2}'
+        headers:
+          - name: Authorization
+            value: Bearer {{RESDIARY_JWT_TOKEN}}
+          - name: Content-Type
+            value: application/json
+        authentication:
+          type: bearer
+          disabled: false
+          token: "{{RESDIARY_JWT_TOKEN}}"
+          prefix: ""
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_0037789d66820e67fa92e8034a369f62b97f2ff2
+    created: 1774619753251
+    modified: 1774619753251
+environments:
+  name: Variables
+  meta:
+    id: env_6e83206b253342d69d79d984c488cd32
+    created: 1774619753249
+    modified: 1774619835073
+    isPrivate: false
+  data:
+    RESDIARY_BASE_URL: https://api.resdiary.com
+    RESDIARY_API_USERNAME: parade.hotel+webhooks@paradehotel.com.au
+    RESDIARY_API_PASSWORD: pN2+HGw0R}#&9Pj?+rH4vVCz@++I[C
+    RESDIARY_JWT_TOKEN: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6InBhcmFkZS5ob3RlbCt3ZWJob29rc0BwYXJhZGVob3RlbC5jb20uYXUiLCJuYmYiOjE3NzQ2MDY3NDMsImV4cCI6MTc3NDY5MzE0MywiaWF0IjoxNzc0NjA2NzQzLCJpc3MiOiJTZWxmIiwiYXVkIjoiaHR0cHM6Ly9hcGkucmVzZGlhcnkuY29tIn0.rM8Hx-yiOVbnJEZ0g6lC6RSJ3b93redS4bcxL6uKzJI
